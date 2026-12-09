@@ -1,3 +1,5 @@
+from launch_ros.substitutions import FindPackageShare
+from launch.substitutions import PathJoinSubstitution
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.conditions import IfCondition
@@ -39,5 +41,14 @@ def generate_launch_description():
             output='screen'
         )
     )
+
+    acciones.append(Node(
+        package='domotica',
+        executable='controlador',
+        name='controlador_nodo',
+        output='screen',
+        parameters=[PathJoinSubstitution([
+            FindPackageShare('domotica'), 'config', 'reglas.yaml'])]
+    ))
 
     return LaunchDescription(acciones)
