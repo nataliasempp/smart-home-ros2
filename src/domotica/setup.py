@@ -24,6 +24,9 @@ setup(
     },
     entry_points={
         'console_scripts': [
+            'sensor_accesos = domotica.sensor_accesos:main',
+            'sensor_presencia = domotica.sensor_presencia:main',
+            'sensor_ambiente = domotica.sensor_ambiente:main',
         ],
     },
 )
