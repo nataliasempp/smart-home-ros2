@@ -19,4 +19,6 @@
     <build_type>ament_python</build_type>
   </export>
   <depend>domotica_interfaces</depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
 </package>
