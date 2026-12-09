@@ -1,0 +1,5 @@
+controlador_nodo:
+  ros__parameters:
+    temp_min: 19.0
+    temp_max: 24.0
+    lux_min: 150.0

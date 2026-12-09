@@ -7,6 +7,8 @@ setup(
     version='0.0.0',
     packages=find_packages(exclude=['test']),
     data_files=[
+        ('share/domotica/config', ['config/reglas.yaml']),
+        ('share/domotica/launch', ['launch/domotica.launch.py']),
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
@@ -24,6 +26,11 @@ setup(
     },
     entry_points={
         'console_scripts': [
+            'controlador = domotica.controlador:main',
+            'agregador = domotica.agregador:main',
+            'sensor_accesos = domotica.sensor_accesos:main',
+            'sensor_presencia = domotica.sensor_presencia:main',
+            'sensor_ambiente = domotica.sensor_ambiente:main',
         ],
     },
 )
