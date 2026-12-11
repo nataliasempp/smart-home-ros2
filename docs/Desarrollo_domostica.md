@@ -5,6 +5,8 @@
 **Lenguaje:** Python  
 **Entorno previsto:** ROS 2 Humble (pendiente de confirmación por el profesor).
 
+**Última actualización:** 11 de diciembre de 2026. El estado vigente y el reparto actualizado se encuentran al final; las anotaciones anteriores se conservan como historial cronológico.
+
 ## Objetivo
 
 Desarrollar una vivienda inteligente simulada mediante sensores, un agregador, un controlador y actuadores conectados mediante ROS. El sistema deberá permitir pruebas reproducibles y ejecución distribuida entre dos ordenadores.
@@ -1100,3 +1102,218 @@ Pasos previstos: Commit to sensores y Push origin. La ejecución del commit y pu
 | Extras, memoria y vídeo | Ambas | Pendiente / documentación iniciada |
 
 El desarrollo individual principal de Natalia queda realizado. Las decisiones del controlador todavía son simuladas por terminal; no equivalen a llamadas exitosas a actuadores. Sigue pendiente confirmar con el profesor la aceptación de ROS 2 Humble y resolver las comprobaciones menores anotadas anteriormente. No se ha iniciado todavía ningún extra.
+
+## Actualización del 11/12/2026: desarrollo de la Parte 2
+
+**Responsable:** Natalia. Se propone que Lucía se encargue de los extras, previa coordinación para evitar duplicar trabajo. Rosbag, ejecución distribuida y entrega se mantienen como tareas conjuntas.
+
+### Fase 11. Rama de desarrollo y servidor de actuadores
+
+La salida de Git confirma que la Parte 1 se integró mediante PR #1 (`a4dd673` en `main`), incluyendo el commit `f6cec6c`. Se creó la rama `servicios-actuadores` con el árbol limpio:
+
+```bash
+cd ~/Documentos/UC3M/Asignaturas/Sistemas/TrabajoFinal/smart-home-ros2
+git status
+git branch --show-current
+git log -3 --oneline
+git switch main
+git pull origin main
+git switch -c servicios-actuadores
+```
+
+Se creó `src/domotica/domotica/actuadores.py` con un nodo `Actuadores` que usa `create_service(ControlDispositivo, 'controlar_dispositivo', ...)`. Mantiene un diccionario de estados booleanos de luz, calefacción y alarma, inicialmente apagados. Rechaza dispositivos desconocidos con `exito=False`; las peticiones válidas devuelven `exito=True` y el estado ON/OFF. Solo registra cambios efectivos. En `setup.py` se añadió `actuadores = domotica.actuadores:main` a `console_scripts`.
+
+La interfaz compartida ya estaba definida:
+
+```text
+string dispositivo
+bool encender
+---
+bool exito
+string estado
+```
+
+### Fase 12. Compilación y pruebas independientes
+
+```bash
+source /opt/ros/humble/setup.bash
+colcon build --symlink-install
+source install/setup.bash
+ros2 run domotica actuadores
+```
+
+Compilación real: dos paquetes terminados en 1,83 s, sin errores. En otra terminal con el entorno cargado:
+
+```bash
+ros2 service list
+ros2 service type /controlar_dispositivo
+ros2 service call /controlar_dispositivo domotica_interfaces/srv/ControlDispositivo "{dispositivo: 'luz', encender: true}"
+ros2 service call /controlar_dispositivo domotica_interfaces/srv/ControlDispositivo "{dispositivo: 'calefaccion', encender: true}"
+ros2 service call /controlar_dispositivo domotica_interfaces/srv/ControlDispositivo "{dispositivo: 'alarma', encender: true}"
+ros2 service call /controlar_dispositivo domotica_interfaces/srv/ControlDispositivo "{dispositivo: 'luz', encender: false}"
+ros2 service call /controlar_dispositivo domotica_interfaces/srv/ControlDispositivo "{dispositivo: 'television', encender: true}"
+ros2 service call /controlar_dispositivo domotica_interfaces/srv/ControlDispositivo "{dispositivo: 'luz', encender: false}"
+```
+
+| Petición | Respuesta real | Resultado |
+|---|---|---|
+| Luz ON | True, luz: ON | Correcto |
+| Calefacción ON | True, calefaccion: ON | Correcto |
+| Alarma ON | True, alarma: ON | Correcto |
+| Luz OFF | True, luz: OFF | Correcto |
+| Televisión ON | False, Dispositivo desconocido: television | Correcto |
+| Luz OFF repetida | True, luz: OFF; sin nuevo log de cambio | Correcto |
+
+Se confirmó el commit `f943064` publicado en `origin/servicios-actuadores`: Implementación del nodo de actuadores y servidor del servicio.
+
+### Fases 13 y 14. Cliente asíncrono y gestión de errores
+
+Se modificó `src/domotica/domotica/controlador.py` sin cambiar los umbrales ni las reglas de automatización. Se añadió el cliente `create_client(ControlDispositivo, 'controlar_dispositivo')`, con peticiones `call_async()` y un temporizador de 0,5 s. Se mantienen tres estructuras: estados deseados, estados confirmados y peticiones pendientes por dispositivo. Se comprueba `respuesta.exito` antes de actualizar el estado confirmado; no se envían peticiones duplicadas mientras hay una pendiente. Se comprueba `service_is_ready()` sin bloquear el callback. Si no está disponible, se registra un aviso y se reintenta automáticamente. Se utiliza `time.monotonic()` para limitar la espera de respuesta a 2 s; ante timeout se elimina la petición pendiente y se marca el estado como desconocido para permitir reintentos. El aviso energético se basa en el estado confirmado de calefacción.
+
+La histéresis conserva el estado deseado entre 19 y 24 °C; la luz se activa con presencia y menos de 150 lux; la alarma con ausencia y accesos abiertos. Se mantienen los parámetros YAML originales.
+
+Limitaciones: el timeout y los errores de respuesta del cliente no se han provocado específicamente en pruebas. El arranque conjunto supone dispositivos inicialmente apagados. La resincronización después de reiniciar un nodo de forma independiente o modificar actuadores desde otro cliente no está garantizada; la consulta de estado puede ser una ampliación. Cancelar un futuro local no garantiza cancelar la ejecución remota.
+
+### Fase 15. Launch definitivo
+
+Se incorporó `actuadores` a `src/domotica/launch/domotica.launch.py` fuera de la condición de simulación. Se recompiló con `colcon build --symlink-install`: dos paquetes terminados en 1,63 s.
+
+```bash
+ros2 launch domotica domotica.launch.py simular_sensores:=true
+ros2 node list
+ros2 service list
+ros2 node info /controlador_nodo
+ros2 node info /actuadores_nodo
+```
+
+Se verificaron los seis nodos y el cliente y servidor del mismo servicio. En el primer arranque se detuvo el sistema antes de la primera publicación de accesos; se repitió para comprobar las acciones automáticas.
+
+### Fase 16. Pruebas conjuntas
+
+Con el launch activo se observó `/rosout` y se modificaron los parámetros desde una tercera terminal. El comando original con `--filter` y `--field msg` juntos produjo `AttributeError: 'str' object has no attribute 'name'` en Humble porque el filtro recibió el campo de texto. Se solucionó sin modificar el código:
+
+```bash
+ros2 topic echo /rosout --filter "m.name in ['controlador_nodo', 'actuadores_nodo']" | grep --line-buffered '^msg:'
+```
+
+Pruebas de confort ejecutadas (esperar a cada publicación agregada):
+
+```bash
+ros2 param set /sensor_ambiente_nodo temperatura 21.0
+ros2 param set /sensor_ambiente_nodo temperatura 25.0
+ros2 param set /sensor_ambiente_nodo temperatura 17.0
+ros2 param set /sensor_accesos_nodo accesos_abiertos ventana_salon
+ros2 param set /sensor_ambiente_nodo luminosidad 300.0
+ros2 param set /sensor_accesos_nodo accesos_abiertos ninguno
+ros2 param set /sensor_ambiente_nodo luminosidad 80.0
+```
+
+Resultados confirmados: arranque con luz y calefacción ON; a 21 °C se mantiene la calefacción ON sin nueva orden, a 25 °C OFF y a 17 °C ON; ventana abierta genera aviso energético; a 300 lux luz OFF y a 80 lux ON. Todas las transiciones efectuadas devolvieron `SERVICIO OK`. La primera prueba de ausencia no llegó al estado agregado porque se restableció la presencia antes del siguiente ciclo de accesos (5 s). Se repitió con pausas de 10 s:
+
+```bash
+ros2 param set /sensor_accesos_nodo accesos_abiertos ventana_salon
+sleep 10
+ros2 param set /sensor_presencia_nodo presencia false
+sleep 10
+ros2 param set /sensor_accesos_nodo accesos_abiertos ninguno
+sleep 10
+ros2 param set /sensor_accesos_nodo accesos_abiertos puerta_principal
+sleep 10
+ros2 param set /sensor_presencia_nodo presencia true
+sleep 10
+ros2 param set /sensor_accesos_nodo accesos_abiertos ninguno
+sleep 10
+```
+
+| Escenario | Calefacción | Luz | Alarma |
+|---|---|---|---|
+| Inicial | ON | ON | OFF |
+| Ventana abierta | ON | ON | OFF |
+| Casa vacía y ventana abierta | OFF | OFF | ON |
+| Casa vacía y ventana cerrada | OFF | OFF | OFF |
+| Casa vacía y puerta abierta | OFF | OFF | ON |
+| Regreso a casa | ON | ON | OFF |
+| Accesos cerrados | ON | ON | OFF |
+
+Todos los escenarios de la tabla se verificaron en los logs. Se confirmó que no aparece aviso energético al regresar con solo una puerta abierta. Cierre limpio de los seis nodos. No se verificó específicamente la histéresis descendente a 21 °C tras apagar ni los valores límite exactos.
+
+#### Launch sin sensores y recuperación del servicio
+
+```bash
+ros2 launch domotica domotica.launch.py simular_sensores:=false
+# En otra terminal:
+ros2 node list
+```
+
+Resultado: `/actuadores_nodo`, `/agregador_nodo`, `/controlador_nodo`. Se detuvo el launch y se ejecutó el controlador por separado:
+
+```bash
+ros2 run domotica controlador --ros-args --params-file src/domotica/config/reglas.yaml
+```
+
+En otra terminal:
+
+```bash
+ros2 topic pub --once /estado_casa_topic domotica_interfaces/msg/EstadoCasa "{ambiente: {habitacion: 'salon', temperatura: 17.0, luminosidad: 80.0}, presencia: true, accesos: {abiertos: []}}"
+ros2 run domotica actuadores
+```
+
+Resultado real del controlador:
+
+```text
+Servicio controlar_dispositivo no disponible. Se reintentara automaticamente.
+Servicio controlar_dispositivo recuperado.
+SERVICIO OK: luz: ON
+SERVICIO OK: calefaccion: ON
+```
+
+El servidor se inició aproximadamente 96 s después del aviso, ejecutó ambas acciones y el controlador confirmó las respuestas sin publicar un nuevo estado de vivienda. Se demuestra ausencia inicial y recuperación automática, no una prueba de reinicio con estados previos divergentes.
+
+### Fase 17. Grafo y evidencias
+
+Con los seis nodos activos se abrió `ros2 run rqt_graph rqt_graph`. En distintas actualizaciones faltaron alternativamente ambiente o presencia. Se ejecutaron `ros2 daemon stop` y `ros2 daemon start`, se actualizaron filtros y se comprobó la arquitectura mediante CLI. La captura de Parte 2 es parcial: no muestra el publicador de ambiente ni los actuadores; los cuatro topics propios sí aparecen. No se modificó código para resolver una incidencia gráfica.
+
+![Grafo parcial de topics de la Parte 2](capturas/02_grafo_parte2.png)
+
+```bash
+{
+    echo "=== NODOS ACTIVOS ==="
+    ros2 node list
+    echo "=== SENSOR DE AMBIENTE ==="
+    ros2 topic info /ambiente_topic --verbose
+    echo "=== CLIENTE DEL SERVICIO ==="
+    ros2 node info /controlador_nodo
+    echo "=== SERVIDOR DEL SERVICIO ==="
+    ros2 node info /actuadores_nodo
+    echo "=== TIPO DEL SERVICIO ==="
+    ros2 service type /controlar_dispositivo
+} | tee docs/capturas/03_verificacion_arquitectura.txt
+```
+
+[Verificación real de la arquitectura](capturas/03_verificacion_arquitectura.txt). Confirma los seis nodos más el auxiliar rqt, un publicador y un suscriptor de ambiente con QoS RELIABLE/VOLATILE, el controlador como cliente y los actuadores como servidor de `ControlDispositivo`.
+
+Esquema lógico complementario (no captura de rqt):
+
+```mermaid
+flowchart LR
+ A[sensor_ambiente_nodo] -->|ambiente_topic| G[agregador_nodo]
+ P[sensor_presencia_nodo] -->|presencia_topic| G
+ X[sensor_accesos_nodo] -->|accesos_topic| G
+ G -->|estado_casa_topic| C[controlador_nodo]
+ C -->|Petición controlar_dispositivo| D[actuadores_nodo]
+ D -->|Respuesta exito y estado| C
+```
+
+### Fase 18. Estado actual y próximos pasos
+
+| Tarea | Responsable | Estado |
+|---|---|---|
+| Programación básica Partes 1 y 2 | Natalia | Implementada, pruebas principales superadas |
+| Grafo y evidencia CLI | Natalia | Obtenidos; grafo Parte 2 parcial |
+| Diario y commit final Parte 2 | Natalia | Diario actualizado; commit, push y PR pendientes |
+| Extras (panel web, watchdog, consulta de estado u otros) | Lucía | Propuesta de reparto pendiente de coordinación; no implementados |
+| Dos escenarios rosbag: grabación y reproducción | Ambas | Pendiente, obligatorio |
+| Ejecución distribuida y pruebas de red | Ambas | Pendiente, obligatorio |
+| Integración, validación final, memoria, vídeo y ZIP | Ambas | Pendiente |
+
+Puntos a revisar: timeout real de respuesta, sincronización tras reinicios independientes, pruebas adicionales de límites e histéresis si procede, licencia del paquete y aceptación de ROS 2 por el profesor. Las comprobaciones anteriores no sustituyen las pruebas distribuidas ni rosbag. No se da por realizada ninguna ampliación opcional.
