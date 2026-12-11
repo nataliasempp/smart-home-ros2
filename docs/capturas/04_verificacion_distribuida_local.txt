@@ -1,0 +1,28 @@
+=== CONFIGURACION ROS 2 ===
+ROS_DOMAIN_ID=42
+ROS_LOCALHOST_ONLY=0
+=== NODOS ACTIVOS ===
+/actuadores_nodo
+/agregador_nodo
+/controlador_nodo
+/sensor_accesos_nodo
+/sensor_ambiente_nodo
+/sensor_presencia_nodo
+=== TOPICS ===
+/accesos_topic
+/ambiente_topic
+/estado_casa_topic
+/parameter_events
+/presencia_topic
+/rosout
+=== ESTADO DE LA VIVIENDA ===
+ambiente:
+  habitacion: salon
+  temperatura: 17.0
+  luminosidad: 80.0
+presencia: true
+accesos:
+  abiertos: []
+---
+=== SERVICIO ===
+domotica_interfaces/srv/ControlDispositivo

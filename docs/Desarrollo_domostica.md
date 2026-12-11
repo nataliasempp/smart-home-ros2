@@ -1310,10 +1310,116 @@ flowchart LR
 |---|---|---|
 | Programación básica Partes 1 y 2 | Natalia | Implementada, pruebas principales superadas |
 | Grafo y evidencia CLI | Natalia | Obtenidos; grafo Parte 2 parcial |
-| Diario y commit final Parte 2 | Natalia | Diario actualizado; commit, push y PR pendientes |
-| Extras (panel web, watchdog, consulta de estado u otros) | Lucía | Propuesta de reparto pendiente de coordinación; no implementados |
+| Diario y commit final Parte 2 | Natalia | Diario actualizado; integración en main realizada según el seguimiento de GitHub Desktop |
+| Extras (panel web, watchdog, consulta de estado u otros) | Lucía | Nuevo reparto: Lucía desarrollará los extras; avance por confirmar |
 | Dos escenarios rosbag: grabación y reproducción | Ambas | Pendiente, obligatorio |
 | Ejecución distribuida y pruebas de red | Ambas | Pendiente, obligatorio |
 | Integración, validación final, memoria, vídeo y ZIP | Ambas | Pendiente |
 
 Puntos a revisar: timeout real de respuesta, sincronización tras reinicios independientes, pruebas adicionales de límites e histéresis si procede, licencia del paquete y aceptación de ROS 2 por el profesor. Las comprobaciones anteriores no sustituyen las pruebas distribuidas ni rosbag. No se da por realizada ninguna ampliación opcional.
+
+
+## Parte 3. Preparación de la ejecución distribuida (11/12/2026)
+
+### Fases 19 y 20. Separación de launch y configuración común
+
+Desde `main`, actualizado con `origin/main`, se creó la rama `ejecucion-distribuida`:
+
+```bash
+git switch main
+git pull origin main
+git switch -c ejecucion-distribuida
+```
+
+Se creó `src/domotica/launch/sensores.launch.py` con los tres ejecutables `sensor_ambiente`, `sensor_presencia` y `sensor_accesos`, registrados con sus nombres habituales. Se añadió `launch/sensores.launch.py` a la lista de archivos instalados de `src/domotica/setup.py`. Se mantienen los seis nodos existentes sin modificaciones.
+
+```bash
+source /opt/ros/humble/setup.bash
+colcon build --symlink-install
+source install/setup.bash
+```
+
+Resultado: ambos paquetes compilados correctamente (1,68 s). Se creó `scripts/configurar_red.sh` con:
+
+```bash
+#!/bin/bash
+export ROS_DOMAIN_ID=42
+export ROS_LOCALHOST_ONLY=0
+echo "Configuracion de red ROS 2"
+echo "ROS_DOMAIN_ID=$ROS_DOMAIN_ID"
+echo "ROS_LOCALHOST_ONLY=$ROS_LOCALHOST_ONLY"
+```
+
+El dominio 42 es una elección del proyecto, no una exigencia del enunciado. Debe ser común a ambos equipos. La configuración no garantiza por sí sola el descubrimiento DDS por WiFi.
+
+### Fases 21 a 24. Validación local en dos procesos independientes
+
+En cada terminal se cargó el entorno desde la raíz del repositorio:
+
+```bash
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+source scripts/configurar_red.sh
+```
+
+Terminal 1 (sensores): `ros2 launch domotica sensores.launch.py`.
+
+Terminal 2 (hub): `ros2 launch domotica domotica.launch.py simular_sensores:=false`.
+
+Terminal 3:
+
+```bash
+ros2 node list
+ros2 topic echo /estado_casa_topic --once
+ros2 param set /sensor_ambiente_nodo temperatura 25.0
+sleep 10
+ros2 param set /sensor_ambiente_nodo temperatura 17.0
+sleep 10
+```
+
+Se comprobaron los seis nodos y el estado inicial (17 °C, 80 lux, presencia true, accesos cerrados). Luz y calefacción se encendieron mediante el servicio. A 25 °C la calefacción se apagó. En la primera prueba el segundo cambio devolvió `Node not found` porque se habían detenido los sensores con Ctrl+C. Tras reiniciar el launch de sensores se volvió a recibir EstadoCasa a 17 °C. En una segunda prueba completa se confirmó:
+
+```text
+Estado publicado: 25.0 C | 80.0 lux | Presencia: True | Accesos: []
+calefaccion: OFF
+SERVICIO OK: calefaccion: OFF
+Estado publicado: 17.0 C | 80.0 lux | Presencia: True | Accesos: []
+calefaccion: ON
+SERVICIO OK: calefaccion: ON
+```
+
+La recuperación de publicación se verificó localmente. No se midió específicamente la duración sin publicaciones durante la interrupción. Esta prueba no equivale a comunicación entre dos equipos físicos.
+
+### Fase 23. Evidencias
+
+```bash
+{
+    echo "=== CONFIGURACION ROS 2 ==="
+    echo "ROS_DOMAIN_ID=$ROS_DOMAIN_ID"
+    echo "ROS_LOCALHOST_ONLY=$ROS_LOCALHOST_ONLY"
+    echo "=== NODOS ACTIVOS ==="
+    ros2 node list
+    echo "=== TOPICS ==="
+    ros2 topic list
+    echo "=== ESTADO DE LA VIVIENDA ==="
+    ros2 topic echo /estado_casa_topic --once
+    echo "=== SERVICIO ==="
+    ros2 service type /controlar_dispositivo
+} | tee docs/capturas/04_verificacion_distribuida_local.txt
+```
+
+[Verificación distribuida local](capturas/04_verificacion_distribuida_local.txt). Archivo confirmado de 517 bytes. `git status --short` mostró `setup.py` modificado y los nuevos launch, script y evidencia. Commit, push y PR de esta rama pendientes.
+
+### Fase 25. Plan para la prueba real con Lucía
+
+Ambas: Ubuntu 22.04 y ROS 2 Humble, mismas definiciones de interfaces y revisión compatible del repositorio, conexión a una red privada común que permita comunicación entre clientes. Compilar y cargar los tres archivos de entorno anteriores en cada terminal. Comprobar `hostname -I`, `echo $ROS_DISTRO`, `echo $ROS_DOMAIN_ID` y `echo $ROS_LOCALHOST_ONLY`. Si falla el descubrimiento, comprobar conectividad entre IP de ambos equipos y multicast (`ros2 multicast receive` en uno y `ros2 multicast send` en el otro, si está disponible), middleware compatible y cortafuegos sin desactivarlo indiscriminadamente.
+
+Natalia ejecuta `ros2 launch domotica sensores.launch.py`; Lucía ejecuta `ros2 launch domotica domotica.launch.py simular_sensores:=false`. En terminales adicionales de ambos equipos, con el mismo entorno, comprobar `ros2 node list`, `ros2 topic list` y `ros2 topic echo /estado_casa_topic --once`. Cambiar temperatura a 25 y 17 °C esperando 10 s entre cambios, verificar las acciones en el equipo de Lucía. Detener los sensores y observar si cesan los estados; reiniciarlos y verificar recuperación. Guardar evidencia identificando ambos equipos. No confundir la prueba local con la distribuida real.
+
+### Reparto actualizado
+
+- Natalia: programación de Partes 1 y 2 y preparación de Parte 3, pruebas locales y documentación.
+- Lucía: extras opcionales a elegir, preferiblemente panel interactivo conectado a ROS 2, watchdog o consulta de estado.
+- Ambas: después de integrar los extras, grabar al menos dos escenarios rosbag (solo `/ambiente_topic`, `/presencia_topic`, `/accesos_topic`), reproducirlos sin sensores vivos, validar la ejecución distribuida real, desconexión y recuperación, evidencias, memoria PDF (máximo 15 páginas), vídeo MP4 (máximo 5 minutos) y ZIP.
+
+Puntos a revisar: aceptación de ROS 2 por el profesor, timeout real del servicio, sincronización tras reinicios independientes, restricciones de red y entorno de Lucía. No se han realizado todavía las grabaciones rosbag, la comunicación física ni los extras.

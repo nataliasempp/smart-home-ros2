@@ -8,7 +8,7 @@ setup(
     packages=find_packages(exclude=['test']),
     data_files=[
         ('share/domotica/config', ['config/reglas.yaml']),
-        ('share/domotica/launch', ['launch/domotica.launch.py']),
+        ('share/domotica/launch', ['launch/domotica.launch.py', 'launch/sensores.launch.py']),
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
