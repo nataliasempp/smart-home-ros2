@@ -26,6 +26,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
+            'actuadores = domotica.actuadores:main',
             'controlador = domotica.controlador:main',
             'agregador = domotica.agregador:main',
             'sensor_accesos = domotica.sensor_accesos:main',

@@ -42,6 +42,14 @@ def generate_launch_description():
         )
     )
 
+    # Los actuadores se ejecutan siempre
+    acciones.append(Node(
+        package='domotica',
+        executable='actuadores',
+        name='actuadores_nodo',
+        output='screen'
+    ))
+
     acciones.append(Node(
         package='domotica',
         executable='controlador',

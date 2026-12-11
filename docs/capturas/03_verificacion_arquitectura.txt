@@ -1,0 +1,105 @@
+natalia@natalia-HP-Laptop-15-fc0xxx:~/Documentos/UC3M/Asignaturas/Sistemas/TrabajoFinal/smart-home-ros2$ {
+    echo "=== NODOS ACTIVOS ==="
+    ros2 node list
+
+    echo "=== SENSOR DE AMBIENTE ==="
+    ros2 topic info /ambiente_topic --verbose
+
+    echo "=== CLIENTE DEL SERVICIO ==="
+    ros2 node info /controlador_nodo
+
+    echo "=== SERVIDOR DEL SERVICIO ==="
+    ros2 node info /actuadores_nodo
+
+    echo "=== TIPO DEL SERVICIO ==="
+    ros2 service type /controlar_dispositivo
+
+} | tee docs/capturas/03_verificacion_arquitectura.txt
+=== NODOS ACTIVOS ===
+/actuadores_nodo
+/agregador_nodo
+/controlador_nodo
+/rqt_gui_py_node_476357
+/sensor_accesos_nodo
+/sensor_ambiente_nodo
+/sensor_presencia_nodo
+=== SENSOR DE AMBIENTE ===
+Type: domotica_interfaces/msg/Ambiente
+
+Publisher count: 1
+
+Node name: sensor_ambiente_nodo
+Node namespace: /
+Topic type: domotica_interfaces/msg/Ambiente
+Endpoint type: PUBLISHER
+GID: 01.0f.78.59.0d.43.a8.fc.00.00.00.00.00.00.11.03.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Subscription count: 1
+
+Node name: agregador_nodo
+Node namespace: /
+Topic type: domotica_interfaces/msg/Ambiente
+Endpoint type: SUBSCRIPTION
+GID: 01.0f.78.59.13.43.b5.30.00.00.00.00.00.00.12.04.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+=== CLIENTE DEL SERVICIO ===
+/controlador_nodo
+  Subscribers:
+    /estado_casa_topic: domotica_interfaces/msg/EstadoCasa
+  Publishers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /controlador_nodo/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /controlador_nodo/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /controlador_nodo/get_parameters: rcl_interfaces/srv/GetParameters
+    /controlador_nodo/list_parameters: rcl_interfaces/srv/ListParameters
+    /controlador_nodo/set_parameters: rcl_interfaces/srv/SetParameters
+    /controlador_nodo/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+    /controlar_dispositivo: domotica_interfaces/srv/ControlDispositivo
+  Action Servers:
+
+  Action Clients:
+
+=== SERVIDOR DEL SERVICIO ===
+/actuadores_nodo
+  Subscribers:
+
+  Publishers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /actuadores_nodo/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /actuadores_nodo/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /actuadores_nodo/get_parameters: rcl_interfaces/srv/GetParameters
+    /actuadores_nodo/list_parameters: rcl_interfaces/srv/ListParameters
+    /actuadores_nodo/set_parameters: rcl_interfaces/srv/SetParameters
+    /actuadores_nodo/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+    /controlar_dispositivo: domotica_interfaces/srv/ControlDispositivo
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+=== TIPO DEL SERVICIO ===
+domotica_interfaces/srv/ControlDispositivo
+natalia@natalia-HP-Laptop-15-fc0xxx:~/Documentos/UC3M/Asignaturas/Sistemas/TrabajoFinal/smart-home-ros2$ 
+
