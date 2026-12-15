@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Home ROS 2</title>
+
+    <!-- Archivo encargado del diseño visual -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Cabecera de la aplicación -->
+    <header>
+        <div>
+            <span class="etiqueta">ROS 2 HUMBLE · UC3M</span>
+            <h1>Smart Home</h1>
+            <p>Sistema inteligente de automatización doméstica</p>
+        </div>
+
+        <!-- Indicador del watchdog -->
+        <div id="conexion" class="conexion">
+            Esperando conexión...
+        </div>
+    </header>
+
+    <main>
+
+        <!-- Indicadores de las lecturas reales de ROS -->
+        <section class="indicadores">
+            <article class="tarjeta">
+                <span>🌡️ Temperatura</span>
+                <h2 id="temperaturaReal">-- °C</h2>
+            </article>
+
+            <article class="tarjeta">
+                <span>☀️ Luminosidad</span>
+                <h2 id="luminosidadReal">-- lux</h2>
+            </article>
+
+            <article class="tarjeta">
+                <span>👤 Ocupación</span>
+                <h2 id="presenciaReal">--</h2>
+            </article>
+
+            <article class="tarjeta">
+                <span>🔐 Accesos abiertos</span>
+                <h2 id="accesosReal">--</h2>
+            </article>
+        </section>
+
+        <div class="distribucion">
+
+            <!-- Representación gráfica de la vivienda -->
+            <section class="tarjeta vivienda">
+                <h2>Vista de la vivienda</h2>
+                <p>Monitorización del estado en tiempo real</p>
+
+                <div class="plano">
+
+                    <div class="habitacion salon" id="salon">
+                        <span class="nombre">SALÓN</span>
+
+                        <div id="lampara" class="lampara">💡</div>
+
+                        <div class="sofa">🛋️</div>
+                        <div class="mesa">▰</div>
+
+                        <div id="radiador" class="radiador">
+                            ▥▥▥
+                        </div>
+
+                        <!-- Ventana interactiva -->
+                        <button id="ventana" class="ventana"
+                            onclick="alternarAcceso('ventana')">
+                            Ventana
+                        </button>
+
+                        <div id="persona" class="persona">🧍</div>
+                    </div>
+
+                    <div class="habitacion dormitorio">
+                        <span class="nombre">DORMITORIO</span>
+                        <div class="mueble">🛏️</div>
+                    </div>
+
+                    <div class="habitacion cocina">
+                        <span class="nombre">COCINA</span>
+                        <div class="mueble">🍳</div>
+                    </div>
+
+                    <div class="habitacion entrada">
+                        <span class="nombre">ENTRADA</span>
+
+                        <div id="alarmaVisual" class="alarma">
+                            🛡️
+                        </div>
+
+                        <!-- Puerta interactiva -->
+                        <button id="puerta" class="puerta"
+                            onclick="alternarAcceso('puerta')">
+                            Puerta
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Estados obtenidos mediante ConsultarEstado -->
+                <div class="actuadores">
+                    <div id="estado-luz" class="dispositivo">
+                        💡 Luz <strong>--</strong>
+                    </div>
+
+                    <div id="estado-calefaccion" class="dispositivo">
+                        ♨️ Calefacción <strong>--</strong>
+                    </div>
+
+                    <div id="estado-alarma" class="dispositivo">
+                        🚨 Alarma <strong>--</strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Controles que modifican parámetros de los sensores -->
+            <section class="tarjeta controles">
+                <h2>Control de sensores</h2>
+                <p>Simulación de las condiciones de la vivienda</p>
+
+                <div class="control">
+                    <label>
+                        Temperatura
+                        <strong id="valorTemperatura">21 °C</strong>
+                    </label>
+
+                    <input type="range" id="temperatura"
+                        min="5" max="35" step="0.5" value="21">
+                </div>
+
+                <div class="control">
+                    <label>
+                        Luminosidad
+                        <strong id="valorLuminosidad">200 lux</strong>
+                    </label>
+
+                    <input type="range" id="luminosidad"
+                        min="0" max="1000" step="10" value="200">
+                </div>
+
+                <div class="control">
+                    <label>
+                        Presencia en casa
+                        <input type="checkbox" id="presencia" checked>
+                    </label>
+                </div>
+
+                <div class="control">
+                    <label>
+                        Puerta principal abierta
+                        <input type="checkbox" id="puertaAbierta">
+                    </label>
+                </div>
+
+                <div class="control">
+                    <label>
+                        Ventana abierta
+                        <input type="checkbox" id="ventanaAbierta">
+                    </label>
+                </div>
+
+                <button class="principal" id="aplicar"
+                    onclick="aplicarSensores()">
+                    Aplicar condiciones
+                </button>
+
+                <p id="resultado" role="status"></p>
+            </section>
+        </div>
+
+        <!-- Escenarios que modifican varios sensores simultáneamente -->
+        <section class="tarjeta">
+            <h2>Escenarios inteligentes</h2>
+
+            <div class="escenarios">
+
+                <button onclick="escenario('llegada')">
+                    🏠 Llegada a casa
+                </button>
+
+                <button onclick="escenario('noche')">
+                    🌙 Noche
+                </button>
+
+                <button onclick="escenario('ausencia')">
+                    🚗 Ausencia
+                </button>
+
+                <button onclick="escenario('frio')">
+                    ❄️ Ola de frío
+                </button>
+
+                <button onclick="escenario('intrusion')">
+                    🚨 Intrusión
+                </button>
+
+            </div>
+        </section>
+
+        <!-- Historial de cambios observados -->
+        <section class="tarjeta">
+            <div class="cabecera-historial">
+                <h2>Historial de eventos</h2>
+                <button onclick="limpiarHistorial()">Limpiar</button>
+            </div>
+
+            <div id="historial">
+                <p>Esperando información de ROS 2...</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        Smart Home ROS 2 · Natalia y Lucía
+        · Máster en Robótica y Automatización
+    </footer>
+
+    <!-- Archivo encargado del comportamiento de la interfaz -->
+    <script src="app.js"></script>
+
+</body>
+</html>

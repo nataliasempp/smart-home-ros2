@@ -1,0 +1,418 @@
+/* Colores generales de la aplicación */
+:root {
+    --fondo: #0b1120;
+    --tarjeta: #172235;
+    --borde: #2b3a50;
+    --texto: #f1f5f9;
+    --secundario: #94a3b8;
+    --azul: #38bdf8;
+    --verde: #34d399;
+    --rojo: #f87171;
+    --amarillo: #facc15;
+}
+
+/* Configuración general de la página */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+header, main, footer {
+    max-width: 1400px;
+    margin: auto;
+    padding: 25px;
+}
+
+/* Cabecera */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+h1 {
+    font-size: 38px;
+    margin: 10px 0;
+}
+
+h2 {
+    margin-top: 0;
+    font-size: 21px;
+}
+
+p {
+    color: var(--secundario);
+    font-size: 14px;
+}
+
+.etiqueta {
+    color: var(--azul);
+    letter-spacing: 3px;
+    font-size: 12px;
+}
+
+/* Indicador de comunicación del watchdog */
+.conexion {
+    padding: 12px 20px;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 30px;
+}
+
+.conexion.online {
+    color: var(--verde);
+    border-color: var(--verde);
+}
+
+.conexion.offline {
+    color: var(--rojo);
+    border-color: var(--rojo);
+}
+
+/* Distribución de las tarjetas de información */
+.indicadores {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.tarjeta {
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+.indicadores .tarjeta {
+    margin: 0;
+}
+
+.indicadores h2 {
+    font-size: 29px;
+    color: var(--azul);
+    margin: 15px 0 0;
+}
+
+.distribucion {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 20px;
+}
+
+/* Plano de la vivienda */
+.plano {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    grid-template-rows: 170px 170px 100px;
+    gap: 5px;
+    background: #62748b;
+    border: 8px solid #62748b;
+    border-radius: 8px;
+    margin: 25px 0;
+    overflow: hidden;
+}
+
+.habitacion {
+    position: relative;
+    background: #28374d;
+    padding: 15px;
+    transition: background 0.6s;
+    text-align: center;
+}
+
+.nombre {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--secundario);
+}
+
+.salon {
+    grid-row: span 2;
+}
+
+.dormitorio {
+    background: #313e54;
+}
+
+.cocina {
+    background: #2c414b;
+}
+
+.entrada {
+    grid-column: span 2;
+}
+
+/* Mobiliario de la vivienda */
+.mueble {
+    font-size: 65px;
+    margin-top: 30px;
+}
+
+.sofa {
+    font-size: 75px;
+    margin-top: 80px;
+}
+
+.mesa {
+    font-size: 65px;
+    color: #947859;
+}
+
+.lampara {
+    position: absolute;
+    top: 35px;
+    left: 42%;
+    font-size: 35px;
+    filter: grayscale(1);
+    opacity: 0.5;
+}
+
+/* Iluminación activada */
+.salon.iluminado {
+    background: #796333;
+}
+
+.lampara.activo {
+    filter: none;
+    opacity: 1;
+    filter: drop-shadow(0 0 18px yellow);
+}
+
+/* Radiador y animación de calefacción */
+.radiador {
+    position: absolute;
+    bottom: 20px;
+    left: 15px;
+    background: #64748b;
+    color: white;
+    padding: 8px;
+    border-radius: 5px;
+}
+
+.radiador.activo {
+    background: #ea580c;
+    animation: calor 1.5s infinite alternate;
+}
+
+@keyframes calor {
+    from {
+        box-shadow: 0 0 5px #f97316;
+    }
+    to {
+        box-shadow: 0 0 22px #fb923c;
+    }
+}
+
+/* Puertas y ventanas interactivas */
+button {
+    cursor: pointer;
+    color: var(--texto);
+    border: 1px solid var(--borde);
+    background: #223349;
+    padding: 12px;
+    border-radius: 8px;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #334b66;
+    border-color: var(--azul);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.ventana {
+    position: absolute;
+    right: 0;
+    top: 90px;
+    border: 3px solid #7dd3fc;
+    font-size: 11px;
+}
+
+.puerta {
+    position: absolute;
+    bottom: 5px;
+    right: 15px;
+    border-color: #b08a5b;
+}
+
+.ventana.abierto,
+.puerta.abierto {
+    background: #065f46;
+    border-color: var(--verde);
+}
+
+/* Representación de la presencia */
+.persona {
+    position: absolute;
+    bottom: 65px;
+    right: 25px;
+    font-size: 43px;
+    visibility: hidden;
+}
+
+.persona.visible {
+    visibility: visible;
+}
+
+/* Animación de la alarma */
+.alarma {
+    font-size: 35px;
+    margin-top: 15px;
+}
+
+.alarma.activo {
+    animation: alarma 0.8s infinite alternate;
+}
+
+@keyframes alarma {
+    from {
+        opacity: 0.4;
+    }
+    to {
+        opacity: 1;
+        filter: drop-shadow(0 0 15px red);
+    }
+}
+
+/* Indicadores de los actuadores */
+.actuadores {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.dispositivo {
+    padding: 15px 8px;
+    background: #223349;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.dispositivo strong {
+    display: block;
+    margin-top: 8px;
+    color: var(--secundario);
+}
+
+.dispositivo.activo {
+    border: 1px solid var(--verde);
+}
+
+.dispositivo.activo strong {
+    color: var(--verde);
+}
+
+/* Controles de los sensores */
+.control {
+    margin: 25px 0;
+}
+
+.control label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    gap: 10px;
+}
+
+.control strong {
+    color: var(--azul);
+}
+
+input[type="range"] {
+    width: 100%;
+    margin-top: 15px;
+    accent-color: var(--azul);
+}
+
+input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--verde);
+}
+
+.principal {
+    width: 100%;
+    padding: 16px;
+    background: #0284c7;
+    font-weight: bold;
+}
+
+/* Botones de escenarios */
+.escenarios {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+}
+
+.escenarios button {
+    min-height: 65px;
+}
+
+/* Historial de eventos */
+.cabecera-historial {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#historial {
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.evento {
+    padding: 12px;
+    border-bottom: 1px solid var(--borde);
+    font-size: 13px;
+}
+
+.evento time {
+    color: var(--azul);
+    margin-right: 15px;
+}
+
+footer {
+    color: var(--secundario);
+    text-align: center;
+    font-size: 12px;
+}
+
+/* Adaptación a pantallas más pequeñas */
+@media (max-width: 850px) {
+    .distribucion {
+        grid-template-columns: 1fr;
+    }
+
+    .indicadores, .escenarios {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    header {
+        flex-wrap: wrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

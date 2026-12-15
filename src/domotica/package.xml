@@ -1,15 +1,33 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+
 <package format="3">
+
   <name>domotica</name>
   <version>0.0.0</version>
   <description>TODO: Package description</description>
+
   <maintainer email="nataliasemperess@gmail.com">natalia</maintainer>
   <license>TODO: License declaration</license>
 
   <depend>rclpy</depend>
   <depend>std_msgs</depend>
+  <depend>domotica_interfaces</depend>
 
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <!-- extra: dependencias de la interfaz web -->
+
+  <!-- Permite localizar los archivos HTML, CSS y JavaScript -->
+  <!-- instalados dentro del paquete domotica -->
+  <exec_depend>ament_index_python</exec_depend>
+
+  <!-- Permite modificar los parametros de los sensores -->
+  <!-- mediante los servicios de ROS 2 -->
+  <exec_depend>rcl_interfaces</exec_depend>
+
+  <!-- Dependencias para las pruebas del proyecto -->
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>
   <test_depend>ament_pep257</test_depend>
@@ -18,7 +36,5 @@
   <export>
     <build_type>ament_python</build_type>
   </export>
-  <depend>domotica_interfaces</depend>
-  <exec_depend>launch</exec_depend>
-  <exec_depend>launch_ros</exec_depend>
+
 </package>

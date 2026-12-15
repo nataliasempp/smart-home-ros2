@@ -8,15 +8,8 @@ from launch_ros.actions import Node
 
 
 def generate_launch_description():
-
     simular = LaunchConfiguration('simular_sensores')
-
-    acciones = [
-        DeclareLaunchArgument(
-            'simular_sensores',
-            default_value='true'
-        )
-    ]
+    acciones = [DeclareLaunchArgument('simular_sensores', default_value='true')]
 
     # Los sensores solo se ejecutan si la simulacion esta activada
     for sensor in (
@@ -59,4 +52,26 @@ def generate_launch_description():
             FindPackageShare('domotica'), 'config', 'reglas.yaml'])]
     ))
 
+    # extra: Watchdog de sensores
+
+    # Lanzamos el nodo encargado de supervisar la comunicacion entre los sensores y el agregador.
+    # si pasan 12 segundos sin recibir el estado de la casa, watchdog informa de la perdida de comunicacion.
+    acciones.append(Node(
+        package='domotica',
+        executable='watchdog',
+        name='watchdog_nodo',
+        output='screen',
+        parameters=[{'timeout': 12.0}]
+    ))
+
+    # extra: Interfaz web
+    # la interfaz estara disponible en http://localhost:8080
+    acciones.append(Node(
+        package='domotica',
+        executable='web_bridge',
+        name='web_bridge_nodo',
+        output='screen'
+    ))
+
+    # Devolvemos la lista completa de nodos que se deben ejecutar.
     return LaunchDescription(acciones)
