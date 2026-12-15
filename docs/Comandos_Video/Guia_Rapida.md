@@ -71,7 +71,7 @@ source /opt/ros/humble/setup.bash && source install/setup.bash && source scripts
 
 ### 🟣 NATALIA · N1
 ```bash
-ping -c 3 172.26.87.161
+ping -c 3 10.118.16.123
 sudo ufw status
 ```
 Si `ufw` sale como **active**, ejecutar también:
