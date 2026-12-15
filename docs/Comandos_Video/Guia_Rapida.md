@@ -353,18 +353,12 @@ ros2 launch domotica sensores.launch.py
 🟣 **NATALIA:** en N1 sale `Comunicacion con los sensores establecida` y en N2 `data: true`.
 🎙 *Natalia: "Extra 1, el watchdog. Vigila que lleguen datos de los sensores y publica si hay conexión."*
 
-💥 **Simular fallo A: se apagan los sensores**
+💥 **Simular fallo: se apagan los sensores**
 
 🟢 **LUCÍA · L1:** `Ctrl+C`
 
 🟣 **NATALIA:** a los 12 s sale en N1 `Sensores desconectados: No se recibe EstadoCasa` y en N2 `data: false`.
 🎙 *Lucía: "Apago mis sensores y, a los 12 segundos, el hub avisa de que no responden."*
-
-💥 **Simular fallo B: se corta la red** (opcional, más realista)
-
-🟢 **LUCÍA:** con los sensores encendidos, **desconectar la WiFi** de Windows. Esperar el aviso en N1 de Natalia y volver a conectarla.
-
-🟣 **NATALIA:** primero sale el aviso de desconexión y, al volver la WiFi, el de comunicación establecida. La recuperación puede tardar unos segundos.
 
 🟢 **LUCÍA · L1:** volver a encender los sensores para seguir
 ```bash
@@ -394,43 +388,13 @@ ros2 service call /consultar_estado domotica_interfaces/srv/ConsultarEstado "{di
 ```
 🎙 *Lucía: "Y funciona igual desde mi ordenador."*
 
-💥 **Simular fallo A: un dispositivo que no existe**
+💥 **Simular fallo: un dispositivo que no existe**
 
 🟢 **LUCÍA · L2:**
 ```bash
 ros2 service call /consultar_estado domotica_interfaces/srv/ConsultarEstado "{dispositivo: 'television'}"
 ```
 ✅ Devuelve `exito=False, estado='Dispositivo desconocido: television'`. En N1 de Natalia sale el WARN.
-
-💥 **Simular fallo B: se caen los actuadores** (también demuestra la Parte 2: `wait_for_service` y los reintentos)
-
-🟣 **NATALIA · N2:** matar solo el nodo de actuadores
-```bash
-pkill -f lib/domotica/actuadores
-```
-🟣 **NATALIA · N2:** intentar consultar (se queda en `waiting for service to become available...`; `Ctrl+C`)
-```bash
-ros2 service call /consultar_estado domotica_interfaces/srv/ConsultarEstado "{dispositivo: 'luz'}"
-```
-🟢 **LUCÍA · L2:** provocar un cambio que el controlador quiera ejecutar
-```bash
-ros2 param set /sensor_presencia_nodo presencia false
-```
-🟣 **NATALIA:** en N1, el controlador avisa `Servicio controlar_dispositivo no disponible. Se reintentara automaticamente.`
-🎙 *Natalia: "Si se caen los actuadores, el controlador no se bloquea: avisa y lo vuelve a intentar."*
-
-🟣 **NATALIA · N3:** levantar otra vez los actuadores
-```bash
-ros2 run domotica actuadores
-```
-🟣 **NATALIA:** en N1 sale `Servicio controlar_dispositivo recuperado.` y se aplican los cambios pendientes.
-
-🟢 **LUCÍA · L2:** dejar la presencia como estaba
-```bash
-ros2 param set /sensor_presencia_nodo presencia true
-```
-
-> Al reiniciar, los actuadores arrancan con todo apagado. Si algún dispositivo no cuadra, se corrige solo en el siguiente cambio de los sensores.
 
 🔧 Si `ros2 service call` se queda esperando cuando todo está encendido: `ros2 daemon stop; ros2 daemon start` y comprobar con `ros2 service list` que aparece `/consultar_estado`.
 
@@ -462,17 +426,6 @@ Pulsar **Intrusión** (se ve la alarma) y después **Llegada** (luz y calefacci�
 🎙 *Natalia: "Si los sensores no están, la web lo indica y no puede cambiarlos."*
 
 🔧 Si la web no carga: solo funciona en el ordenador de Natalia (`127.0.0.1`), y `web_bridge_nodo` tiene que aparecer en `ros2 node list`.
-
----
-
-### Extra 4 · Desconexión del ordenador A (reflexión del enunciado)
-Viene directamente del fallo anterior: los sensores de Lucía están apagados.
-
-🟣 **NATALIA · N2:** el controlador mantiene el último estado de los dispositivos
-```bash
-ros2 service call /consultar_estado domotica_interfaces/srv/ConsultarEstado "{dispositivo: 'luz'}"
-```
-🎙 *Natalia: "Si se apaga el ordenador de los sensores, el controlador mantiene el último estado: aquí la luz sigue igual. Sin el watchdog nadie se enteraría; una casa real debería avisar al usuario y pasar a un modo seguro."*
 
 ## B6. Cierre
 🎙 *"Sensores en un ordenador, inteligencia en otro, comunicación con ROS 2, y como extras vigilancia, consulta y web."*
