@@ -13,6 +13,31 @@ networkingMode=mirrored
 wsl --shutdown
 ```
 
+> **Ojo:** el archivo debe llamarse exactamente `.wslconfig`, no `.wslconfig.txt`. El Bloc de notas añade `.txt` sin avisar.
+
+### Abrir el Firewall de Windows (PowerShell como administrador)
+
+Sin esto, a Lucía no le llega nada de Natalia, ni el ping ni ROS 2.
+
+```powershell
+New-NetFirewallRule -DisplayName "Ping entrada" -Direction Inbound -Protocol ICMPv4 -IcmpType 8 -Action Allow
+New-NetFirewallRule -DisplayName "ROS2 DDS" -Direction Inbound -Protocol UDP -RemoteAddress LocalSubnet -Action Allow
+Set-NetFirewallHyperVVMSetting -Name '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -DefaultInboundAction Allow
+ipconfig
+```
+
+En `ipconfig`, la IPv4 de la WiFi debe ser **172.20.10.2**.
+
+### Comprobar en Ubuntu que se ha aplicado
+
+```bash
+wslinfo --networking-mode
+hostname -I
+```
+
+✅ Debe salir `mirrored`, y entre las IPs tiene que aparecer **172.20.10.2**, la misma que la de Windows. Si además sale `10.255.255.254`, es normal: es interna y se puede ignorar.
+❌ Si sale `nat` o solo una IP 172.2x.x.x distinta de la de Windows, el modo mirrored **no** está activo: revisar el nombre del archivo y repetir `wsl --shutdown`.
+
 ## L1: actualizar, compilar y consultar la IP
 
 > Espera a que Natalia termine también la compilación; comparad el commit antes de seguir.
@@ -40,8 +65,7 @@ source /opt/ros/humble/setup.bash && source install/setup.bash && source scripts
 > Espera a que Natalia te pase la IP de su Wi-Fi. Si el ping falla, parad aquí y revisad la red antes de probar ROS 2.
 
 ```bash
-read -r -p "IP de Natalia: " IP_NATALIA
-ping -c 3 "$172.20.10.9"
+ping -c 3 172.20.10.9
 ```
 
 ## L1: probar multicast
