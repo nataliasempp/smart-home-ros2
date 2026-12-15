@@ -71,7 +71,7 @@ source /opt/ros/humble/setup.bash && source install/setup.bash && source scripts
 
 ### 🟣 NATALIA · N1
 ```bash
-ping -c 3 10.118.16.123
+ping -c 3 172.20.10.2
 sudo ufw status
 ```
 Si `ufw` sale como **active**, ejecutar también:
@@ -81,7 +81,7 @@ sudo ufw allow from IP_LUCIA
 
 ### 🟢 LUCÍA · L1
 ```bash
-ping -c 3 10.118.7.64 
+ping -c 3 172.20.10.9 
 ```
 
 ## A6. ¿Se ve ROS 2? (primero 🟣 Natalia, luego 🟢 Lucía)
