@@ -1,5 +1,25 @@
+"""
+web_bridge_nodo [extra]: puente entre ROS 2 y el panel web.
+
+Lanza un servidor HTTP en http://localhost:8080 (solo accesible desde la
+propia máquina) en un hilo aparte, mientras el nodo ROS 2 sigue activo.
+
+Lectura (GET /api/estado):
+  - Suscribe /estado_casa_topic (datos reales de los sensores).
+  - Suscribe /sensores_conectados (estado de la conexión, del watchdog).
+  - Cada 2 s consulta luz, calefacción y alarma con el servicio
+    /consultar_estado de actuadores_nodo.
+Escritura (POST /api/sensores):
+  - Válida los datos y cambia los parámetros de los tres sensores con su
+    servicio estándar set_parameters_atomically (equivale a
+    'ros2 param set', y funciona también por red con el ordenador A).
+
+La web no aplica reglas: solo modifica sensores y muestra lo que decide
+el controlador.
+"""
+
 # librerías
-# para web 
+# para web
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -11,10 +31,10 @@ from rclpy.node import Node
 from domotica_interfaces.msg import EstadoCasa
 from domotica_interfaces.srv import ConsultarEstado
 from std_msgs.msg import Bool
-# localizacion de los archivos instalados de la interfaz
+# localización de los archivos instalados de la interfaz
 from pathlib import Path
 from ament_index_python.packages import get_package_share_directory
-# servicios y tipos para modificar parametros de otros nodos
+# servicios y tipos para modificar parámetros de otros nodos
 from rcl_interfaces.srv import SetParametersAtomically
 from rclpy.parameter import Parameter
 
@@ -23,7 +43,7 @@ class WebBridge(Node):
     def __init__(self):
         # iniciar el nodo
         super().__init__('web_bridge_nodo')
-        # diccionario que tiene los ultimos datos definidos
+        # diccionario que tiene los últimos datos definidos
         self.datos = {
             'habitacion': None,
             'temperatura': None,
@@ -47,9 +67,9 @@ class WebBridge(Node):
         self.cliente_consulta = self.create_client(ConsultarEstado, '/consultar_estado')
         # almacenar las consultas pendientes
         self.pendientes = {}
-        # consultar periodicamente los dispositivos
+        # consultar periódicamente los dispositivos
         self.timer = self.create_timer(2.0, self.consultar_dispositivos)
-        # clientes de los servicios de parametros de los sensores
+        # clientes de los servicios de parámetros de los sensores
         self.clientes_parametros = {}
         for sensor in ['ambiente', 'presencia', 'accesos']:
             self.clientes_parametros[sensor] = self.create_client(SetParametersAtomically, f'/sensor_{sensor}_nodo/set_parameters_atomically')
@@ -66,7 +86,7 @@ class WebBridge(Node):
             self.datos['accesos'] = list(msg.accesos.abiertos)
 
     def recibir_conexion(self, msg):
-        # recibir el estado de conexion desde el watchdog
+        # recibir el estado de conexión desde el watchdog
         with self.lock:
             self.datos['conectado'] = msg.data
 
@@ -114,7 +134,7 @@ class WebBridge(Node):
         with self.lock:
             return json.dumps(self.datos)
 
-    # funcion para modificar los parametros de los sensores
+    # función para modificar los parámetros de los sensores
     def modificar_sensores(self, datos):
         # comprobar y convertir los datos recibidos
         temperatura = float(datos['temperatura'])
@@ -136,7 +156,7 @@ class WebBridge(Node):
 
         texto_accesos = ','.join(accesos) if accesos else 'ninguno'
 
-        # agrupar parametros segun el nodo al que pertenecen
+        # agrupar parámetros según el nodo al que pertenecen
         parametros = {
             'ambiente': [Parameter('temperatura', value=temperatura),Parameter('luminosidad', value=luminosidad)],
             'presencia': [Parameter('presencia', value=presencia)],
@@ -213,7 +233,7 @@ class ServidorWeb(BaseHTTPRequestHandler):
 
         self.enviar_respuesta(archivo.read_bytes(),tipo + '; charset=utf-8')
 
-    # destionar las peticiones de modificacion de los sensores.
+    # destionar las peticiones de modificación de los sensores.
     def do_POST(self):
 
         if self.path != '/api/sensores':
@@ -229,7 +249,7 @@ class ServidorWeb(BaseHTTPRequestHandler):
             contenido = self.rfile.read(longitud)
             datos = json.loads(contenido)
 
-            # enviar los nuevos parametros a ROS 2
+            # enviar los nuevos parámetros a ROS 2
             self.server.nodo.modificar_sensores(datos)
             self.enviar_json({'exito': True,'mensaje': 'Parametros actualizados'})
 

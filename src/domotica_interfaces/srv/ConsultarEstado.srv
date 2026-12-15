@@ -1,14 +1,9 @@
-# PETICION DEL SERVICIO
+# [Extra] Consultar el estado de un dispositivo sin modificarlo.
+# Servidor: actuadores_nodo. Cliente: web_bridge_nodo (o ros2 service call).
 
-# nombre del dispositivo que queremos consultar: luz, calefaccion o alarma.
-string dispositivo
-
+# PETICIÓN DEL SERVICIO
+string dispositivo      # "luz", "calefaccion" o "alarma"
 ---
-
 # RESPUESTA DEL SERVICIO
-
-# indica si la consulta se ha realizado correctamente
-bool exito
-
-# devuelve el estado del dispositivo o un mensaje de error
-string estado
+bool   exito            # false si el dispositivo no existe
+string estado           # p. ej. "luz: ON"; mensaje de error si no existe

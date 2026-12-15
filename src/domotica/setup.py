@@ -23,8 +23,8 @@ setup(
     zip_safe=True,
     maintainer='natalia',
     maintainer_email='nataliasemperess@gmail.com',
-    description='TODO: Package description',
-    license='TODO: License declaration',
+    description='Nodos de la casa inteligente con ROS 2',
+    license='MIT',
 
     extras_require={
         'test': [

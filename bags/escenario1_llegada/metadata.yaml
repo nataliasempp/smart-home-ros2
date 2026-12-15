@@ -2,29 +2,29 @@ rosbag2_bagfile_information:
   version: 5
   storage_identifier: sqlite3
   duration:
-    nanoseconds: 181445339721
+    nanoseconds: 75107219411
   starting_time:
-    nanoseconds_since_epoch: 1797329814047333417
-  message_count: 276
+    nanoseconds_since_epoch: 1797333037913279938
+  message_count: 129
   topics_with_message_count:
     - topic_metadata:
         name: /presencia_topic
         type: std_msgs/msg/Bool
         serialization_format: cdr
         offered_qos_profiles: "- history: 3\n  depth: 0\n  reliability: 1\n  durability: 2\n  deadline:\n    sec: 9223372036\n    nsec: 854775807\n  lifespan:\n    sec: 9223372036\n    nsec: 854775807\n  liveliness: 1\n  liveliness_lease_duration:\n    sec: 9223372036\n    nsec: 854775807\n  avoid_ros_namespace_conventions: false"
-      message_count: 81
+      message_count: 37
     - topic_metadata:
         name: /ambiente_topic
         type: domotica_interfaces/msg/Ambiente
         serialization_format: cdr
         offered_qos_profiles: "- history: 3\n  depth: 0\n  reliability: 1\n  durability: 2\n  deadline:\n    sec: 9223372036\n    nsec: 854775807\n  lifespan:\n    sec: 9223372036\n    nsec: 854775807\n  liveliness: 1\n  liveliness_lease_duration:\n    sec: 9223372036\n    nsec: 854775807\n  avoid_ros_namespace_conventions: false"
-      message_count: 163
+      message_count: 76
     - topic_metadata:
         name: /accesos_topic
         type: domotica_interfaces/msg/Accesos
         serialization_format: cdr
         offered_qos_profiles: "- history: 3\n  depth: 0\n  reliability: 1\n  durability: 2\n  deadline:\n    sec: 9223372036\n    nsec: 854775807\n  lifespan:\n    sec: 9223372036\n    nsec: 854775807\n  liveliness: 1\n  liveliness_lease_duration:\n    sec: 9223372036\n    nsec: 854775807\n  avoid_ros_namespace_conventions: false"
-      message_count: 32
+      message_count: 16
   compression_format: ""
   compression_mode: ""
   relative_file_paths:
@@ -32,7 +32,7 @@ rosbag2_bagfile_information:
   files:
     - path: escenario1_llegada_0.db3
       starting_time:
-        nanoseconds_since_epoch: 1797329814047333417
+        nanoseconds_since_epoch: 1797333037913279938
       duration:
-        nanoseconds: 181445339721
-      message_count: 276
+        nanoseconds: 75107219411
+      message_count: 129

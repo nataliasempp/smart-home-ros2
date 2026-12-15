@@ -1,14 +1,29 @@
+"""
+sensor_accesos_nodo: sensores simulados de apertura de puertas y ventanas.
+
+Publica:    accesos_topic (domotica_interfaces/msg/Accesos)
+Parámetros: accesos_abiertos (str,   'ninguno') lista separada por comas,
+                             p. ej. 'ventana_salon,puerta_principal'
+            frecuencia       (float, 0.2)       Hz de publicación
+
+Convención de nombres: los accesos que empiezan por 'ventana_' son
+ventanas (el controlador los usa para el aviso de ahorro energético).
+    ros2 param set /sensor_accesos_nodo accesos_abiertos ventana_salon
+    ros2 param set /sensor_accesos_nodo accesos_abiertos ninguno
+"""
+
 import rclpy
 from rclpy.node import Node
 from domotica_interfaces.msg import Accesos
 
 
 class SensorAccesos(Node):
+    """Nodo que publica periódicamente la lista de accesos abiertos."""
 
     def __init__(self):
         super().__init__('sensor_accesos_nodo')
 
-        # Parametros configurables
+        # Parámetros configurables
         self.declare_parameter('accesos_abiertos', 'ninguno')
         self.declare_parameter('frecuencia', 0.2)
 
@@ -19,7 +34,7 @@ class SensorAccesos(Node):
             10
         )
 
-        # Configuracion de la frecuencia
+        # Configuración de la frecuencia
         frecuencia = self.get_parameter('frecuencia').value
 
         if frecuencia <= 0:
@@ -35,13 +50,17 @@ class SensorAccesos(Node):
         )
 
     def publicar_accesos(self):
+        """Callback del temporizador: publica los accesos abiertos."""
 
-        # Obtener los accesos abiertos
+        # Obtener los accesos abiertos (se lee en cada publicación para
+        # admitir cambios en caliente)
         valor = self.get_parameter('accesos_abiertos').value
 
         mensaje = Accesos()
 
-        # Convertir el parametro en una lista de accesos
+        # Convertir el parámetro (texto) en la lista string[] del mensaje.
+        # 'ninguno' o vacío = lista vacía = todo cerrado (como en el
+        # enunciado). Se eliminan espacios y elementos vacíos
         if valor.strip().lower() in ('ninguno', ''):
             mensaje.abiertos = []
         else:
@@ -65,15 +84,19 @@ class SensorAccesos(Node):
 
 
 def main(args=None):
+    # Inicializar ROS 2 y crear el nodo
     rclpy.init(args=args)
 
     nodo = SensorAccesos()
 
     try:
+        # Mantener el nodo activo atendiendo al temporizador
         rclpy.spin(nodo)
     except KeyboardInterrupt:
+        # Ctrl+C: cierre ordenado sin mostrar la traza de la excepción
         pass
     finally:
+        # Liberar recursos y cerrar ROS 2 si sigue activo
         nodo.destroy_node()
 
         if rclpy.ok():

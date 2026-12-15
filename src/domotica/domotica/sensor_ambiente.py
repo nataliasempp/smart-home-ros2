@@ -1,14 +1,30 @@
+"""
+sensor_ambiente_nodo: sensor simulado de temperatura y luminosidad.
+
+Publica:    ambiente_topic (domotica_interfaces/msg/Ambiente)
+Parámetros: habitacion  (str,   'salon') nombre de la habitación
+            temperatura (float, 17.0)    grados Celsius
+            luminosidad (float, 80.0)    lux
+            frecuencia  (float, 1.0)     Hz de publicación (solo al arrancar)
+
+Los valores siguen un perfil constante configurable: en cada publicación
+se lee el valor actual del parámetro, de modo que se puede forzar una
+lectura concreta en caliente, por ejemplo:
+    ros2 param set /sensor_ambiente_nodo temperatura 25.0
+"""
+
 import rclpy
 from rclpy.node import Node
 from domotica_interfaces.msg import Ambiente
 
 
 class SensorAmbiente(Node):
+    """Nodo que publica periódicamente la lectura de ambiente."""
 
     def __init__(self):
         super().__init__('sensor_ambiente_nodo')
 
-        # Parametros configurables del sensor
+        # Parámetros configurables del sensor
         self.declare_parameter('habitacion', 'salon')
         self.declare_parameter('temperatura', 17.0)
         self.declare_parameter('luminosidad', 80.0)
@@ -21,7 +37,8 @@ class SensorAmbiente(Node):
             10
         )
 
-        # Temporizador de publicacion
+        # Temporizador de publicación: cada sensor tiene su propia
+        # frecuencia, por lo que el agregador recibe los datos desordenados
         frecuencia = self.get_parameter('frecuencia').value
 
         if frecuencia <= 0:
@@ -37,8 +54,10 @@ class SensorAmbiente(Node):
         )
 
     def publicar_ambiente(self):
+        """Callback del temporizador: construye y publica un Ambiente."""
 
-        # Obtener los valores actuales de los parametros
+        # Se leen los parámetros en cada publicación (no se guardan al
+        # arrancar) para que los cambios con 'ros2 param set' se apliquen
         mensaje = Ambiente()
 
         mensaje.habitacion = self.get_parameter(
@@ -64,15 +83,19 @@ class SensorAmbiente(Node):
 
 
 def main(args=None):
+    # Inicializar ROS 2 y crear el nodo
     rclpy.init(args=args)
 
     nodo = SensorAmbiente()
 
     try:
+        # Mantener el nodo activo atendiendo al temporizador
         rclpy.spin(nodo)
     except KeyboardInterrupt:
+        # Ctrl+C: cierre ordenado sin mostrar la traza de la excepción
         pass
     finally:
+        # Liberar recursos y cerrar ROS 2 si sigue activo
         nodo.destroy_node()
 
         if rclpy.ok():

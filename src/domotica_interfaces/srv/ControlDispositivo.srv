@@ -1,5 +1,8 @@
-string dispositivo
-bool encender
+# Encender o apagar un dispositivo (Parte 2).
+# Servidor: actuadores_nodo. Cliente: controlador_nodo.
+
+string dispositivo      # "luz", "calefaccion" o "alarma"
+bool   encender         # true = ON, false = OFF
 ---
-bool exito
-string estado
+bool   exito            # false si el dispositivo no existe
+string estado           # p. ej. "luz: ON"; mensaje de error si el dispositivo no existe

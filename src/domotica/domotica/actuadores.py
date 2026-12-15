@@ -1,3 +1,16 @@
+"""
+actuadores_nodo: dispositivos simulados de la casa (Parte 2).
+
+Servicios ofrecidos:
+  controlar_dispositivo (ControlDispositivo): enciende o apaga luz,
+      calefacción o alarma. Lo usa controlador_nodo.
+  consultar_estado (ConsultarEstado) [extra]: devuelve el estado de un
+      dispositivo sin modificarlo. Lo usa web_bridge_nodo.
+
+Si el dispositivo pedido no existe, ambos devuelven exito=False y un
+mensaje de error. Cada cambio real de estado se muestra por terminal.
+"""
+
 import rclpy
 from rclpy.node import Node
 from domotica_interfaces.srv import ControlDispositivo
@@ -6,17 +19,19 @@ from domotica_interfaces.srv import ControlDispositivo
 from domotica_interfaces.srv import ConsultarEstado
 
 class Actuadores(Node):
+    """Nodo que guarda el estado de los dispositivos y lo expone."""
 
     def __init__(self):
         super().__init__('actuadores_nodo')
-        # Estado inicial de los dispositivos
+        # Estado actual de cada dispositivo (True = ON). Todos empiezan
+        # apagados; solo se admiten estos tres nombres
         self.estados = {
             'luz': False,
             'calefaccion': False,
             'alarma': False
         }
 
-        # Servidor del servicio
+        # Servidor del servicio de control (Parte 2)
         self.servicio = self.create_service(
             ControlDispositivo,
             'controlar_dispositivo',
@@ -34,6 +49,7 @@ class Actuadores(Node):
         self.get_logger().info('Servicio de consulta de dispositivos disponible')
 
     def controlar_dispositivo(self, peticion, respuesta):
+        """Callback de controlar_dispositivo: cambia un dispositivo."""
 
         dispositivo = peticion.dispositivo
         encender = peticion.encender
@@ -50,7 +66,8 @@ class Actuadores(Node):
 
             return respuesta
 
-        # Actualizar el dispositivo si cambia su estado
+        # Actualizar el dispositivo y mostrarlo por terminal solo si el
+        # estado cambia (una petición repetida no genera un log nuevo)
         if self.estados[dispositivo] != encender:
 
             self.estados[dispositivo] = encender
@@ -61,7 +78,8 @@ class Actuadores(Node):
                 f'{dispositivo}: {estado}'
             )
 
-        # Devolver el resultado de la operacion
+        # Devolver el resultado de la operación con el estado final,
+        # p. ej. "luz: ON"
         respuesta.exito = True
 
         estado = 'ON' if self.estados[dispositivo] else 'OFF'
@@ -71,7 +89,7 @@ class Actuadores(Node):
         return respuesta
 
 
-    # extra: funcion que se ejecuta cuando el cliente realiza una peticion al servicio consultar_estado
+    # extra: función que se ejecuta cuando el cliente realiza una petición al servicio consultar_estado
     def consultar_estado(self, peticion, respuesta):
         # recibimos el nombre del dispositivo que se quiere consultar
         dispositivo = peticion.dispositivo
