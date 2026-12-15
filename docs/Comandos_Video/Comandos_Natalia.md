@@ -28,7 +28,7 @@ source /opt/ros/humble/setup.bash && source install/setup.bash && source scripts
 
 ```bash
 read -r -p "IP de Lucia: " IP_LUCIA
-ping -c 3 "$IP_LUCIA"
+ping -c 3 "$172.20.10.2."
 sudo ufw status
 ```
 

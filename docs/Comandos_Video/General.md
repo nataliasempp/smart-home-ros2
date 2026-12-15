@@ -65,21 +65,21 @@ source scripts/configurar_red.sh    # ROS_DOMAIN_ID=42, ROS_LOCALHOST_ONLY=0
      wsl --shutdown
      Set-NetFirewallHyperVVMSetting -Name '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -DefaultInboundAction Allow
      ```
-   - Al reabrir Ubuntu, `hostname -I` debe dar la misma IP que Windows en el hotspot (192.168.x.x), no una 172.x.
+   - Al reabrir Ubuntu, `hostname -I` debe dar la misma IP que Windows en el hotspot (172.20.10.x en el iPhone), no una IP interna de WSL.
    - Si Windows pregunta por el cortafuegos al lanzar ROS, permitir en **red privada**. Si hace falta, marcar el hotspot como red privada.
 3. **IPs y ping:**
 
    **Natalia**
    ```bash
-   hostname -I                  # → IP_NATALIA
-   ping -c 3 IP_LUCIA
+   hostname -I                  # → 172.20.10.9
+   ping -c 3 172.20.10.2
    sudo ufw status              # si está "active":
-   sudo ufw allow from IP_LUCIA
+   sudo ufw allow from 172.20.10.2
    ```
    **Lucía**
    ```bash
-   hostname -I                  # → IP_LUCIA
-   ping -c 3 IP_NATALIA
+   hostname -I                  # → 172.20.10.2
+   ping -c 3 172.20.10.9
    ```
 4. **Prueba de multicast** (lo que usa el descubrimiento DDS):
 
@@ -311,11 +311,11 @@ Natalia hace de servidor de descubrimiento y todos los nodos se conectan a su IP
 
 **Natalia (terminal extra, se deja abierta):**
 ```bash
-fastdds discovery --server-id 0 --ip-address IP_NATALIA --port 11811
+fastdds discovery --server-id 0 --ip-address 172.20.10.9 --port 11811
 ```
 **Las dos, en cada terminal** (además de 0.2):
 ```bash
-export ROS_DISCOVERY_SERVER=IP_NATALIA:11811
+export ROS_DISCOVERY_SERVER=172.20.10.9:11811
 ```
 Para que funcionen `ros2 node list`, `topic echo` o `rqt_graph`, crear `scripts/super_client.xml` (las dos, cambiando la IP):
 ```xml
@@ -330,7 +330,7 @@ Para que funcionen `ros2 node list`, `topic echo` o `rqt_graph`, crear `scripts/
             <discoveryServersList>
               <RemoteServer prefix="44.53.00.5f.45.50.52.4f.53.49.4d.41">
                 <metatrafficUnicastLocatorList>
-                  <locator><udpv4><address>IP_NATALIA</address><port>11811</port></udpv4></locator>
+                  <locator><udpv4><address>172.20.10.9</address><port>11811</port></udpv4></locator>
                 </metatrafficUnicastLocatorList>
               </RemoteServer>
             </discoveryServersList>

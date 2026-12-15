@@ -5,7 +5,7 @@
 | 🟣 | **NATALIA**: hub (cerebro de la casa) | **N1** hub · **N2** comandos · **N3** gráficos y rosbag · navegador |
 | 🟢 | **LUCÍA**: sensores | **L1** sensores · **L2** comandos |
 
-> Sustituir `IP_NATALIA` e `IP_LUCIA` por las IPs reales (paso A3).
+> IPs (hotspot del iPhone): **Natalia = 172.20.10.9** · **Lucía = 172.20.10.2**. Si cambian, comprobar con `hostname -I`.
 > 🎙 = frase breve para decir en el vídeo.
 
 ---
@@ -21,12 +21,30 @@ Las dos nos conectamos a la **misma WiFi**. Mejor el hotspot del móvil, porque 
 [wsl2]
 networkingMode=mirrored
 ```
-2. Abrir **PowerShell como administrador** y ejecutar:
+2. Abrir **PowerShell como administrador** (botón derecho → *Ejecutar como administrador*; la ventana debe poner "Administrador" arriba) y ejecutar:
 ```powershell
 wsl --shutdown
 Set-NetFirewallHyperVVMSetting -Name '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -DefaultInboundAction Allow
+Get-NetConnectionProfile
 ```
-3. Volver a abrir Ubuntu. Si Windows pregunta por el cortafuegos, pulsar **Permitir (red privada)**.
+Si en `NetworkCategory` sale **Public**, cambiar la WiFi a privada (en `InterfaceAlias` poner el nombre exacto que salga, por ejemplo `Wi-Fi`):
+```powershell
+Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private
+```
+✅ Comprobar que el cortafuegos de WSL ya deja entrar:
+```powershell
+Get-NetFirewallHyperVVMSetting -PolicyStore ActiveStore -Name '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' | Format-List DefaultInboundAction
+```
+Debe salir **`DefaultInboundAction : Allow`**. Si sigue en **Block**, añadir una regla explícita:
+```powershell
+New-NetFirewallHyperVRule -Name ROS2-DDS -DisplayName "ROS2 DDS" -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol UDP -Action Allow
+```
+3. Volver a abrir Ubuntu y comprobar que la red mirrored está activa:
+```bash
+wslinfo --networking-mode
+hostname -I
+```
+Debe salir **`mirrored`** y la misma IP que tiene Windows en el hotspot (172.20.10.x en el iPhone), no una IP interna de WSL. Si Windows pregunta por el cortafuegos, pulsar **Permitir (red privada)**.
 
 ## A3. Actualizar, compilar y ver las IPs
 
@@ -50,7 +68,7 @@ git log --oneline -1
 hostname -I
 ```
 
-✅ `git log` debe dar **el mismo commit** a las dos. Nos pasamos las IPs. La de Lucía debe ser 192.168.x.x, no 172.x.
+✅ `git log` debe dar **el mismo commit** a las dos. Nos pasamos las IPs. La de Lucía en Ubuntu debe ser la misma que en Windows (172.20.10.x en el hotspot del iPhone).
 
 ## A4. Cargar el entorno en TODAS las terminales
 Abrir las terminales (Natalia N1, N2 y N3; Lucía L1 y L2) y pegar en **cada una**:
@@ -67,44 +85,86 @@ cd ~/Proyecto_Domotica/smart-home-ros2
 source /opt/ros/humble/setup.bash && source install/setup.bash && source scripts/configurar_red.sh
 ```
 
-## A5. Ping (¿nos vemos en la red?)
+## A5. Comprobar la red (en este orden)
 
-### 🟣 NATALIA · N1
+> Antes de nada: en todas las terminales tiene que estar cargado el entorno del paso A4. Si no, no se usa `ROS_DOMAIN_ID=42` y no nos vemos aunque la red funcione.
+
+### Paso 1 · 🟢 LUCÍA · L1: ¿WSL está en modo mirrored?
+```bash
+wslinfo --networking-mode
+```
+```bash
+hostname -I
+```
+✅ Debe salir `mirrored` y la IP **172.20.10.2**, la misma que tiene Windows.
+❌ Si sale `nat` o una IP distinta, el `.wslconfig` no se está aplicando (repetir A2). Si `wslinfo` no existe, ejecutar `wsl --update` en PowerShell.
+
+### Paso 2 · Ping en los dos sentidos
+
+🟣 NATALIA · N1
 ```bash
 ping -c 3 172.20.10.2
+```
+```bash
 sudo ufw status
 ```
-Si `ufw` sale como **active**, ejecutar también:
+Si `ufw` sale como **active**:
 ```bash
-sudo ufw allow from IP_LUCIA
+sudo ufw allow from 172.20.10.2
 ```
 
-### 🟢 LUCÍA · L1
+🟢 LUCÍA · L1
 ```bash
-ping -c 3 172.20.10.9 
+ping -c 3 172.20.10.9
 ```
+✅ Las dos reciben respuesta (`3 received`).
+❌ Si falla: no estamos en el mismo hotspot, o hay un cortafuegos bloqueando (ufw de Natalia, o el de Windows de Lucía: ver A2).
 
-## A6. ¿Se ve ROS 2? (primero 🟣 Natalia, luego 🟢 Lucía)
+## A6. ¿Se ve ROS 2?
 
-### 🟣 NATALIA · N1
+### Paso 3 · Multicast: Lucía → Natalia
+
+🟣 NATALIA · N1
 ```bash
 ros2 multicast receive
 ```
-### 🟢 LUCÍA · L1
+🟢 LUCÍA · L1
 ```bash
 ros2 multicast send
 ```
-✅ Natalia ve `Received from ...`
+✅ Natalia ve `Received from 172.20.10.2`.
 
-### 🟣 NATALIA · N1
+### Paso 4 · Multicast al revés: Natalia → Lucía
+
+🟢 LUCÍA · L1
+```bash
+ros2 multicast receive
+```
+🟣 NATALIA · N1
+```bash
+ros2 multicast send
+```
+✅ Lucía ve `Received from 172.20.10.9`.
+
+### Paso 5 · Talker / listener
+
+🟣 NATALIA · N1
 ```bash
 ros2 run demo_nodes_py listener
 ```
-### 🟢 LUCÍA · L1
+🟢 LUCÍA · L1
 ```bash
 ros2 run demo_nodes_py talker
 ```
-✅ Natalia ve `I heard: Hello World`. **Estamos conectadas.** `Ctrl+C` en las dos.
+✅ Natalia ve `I heard: Hello World`. **Estamos conectadas.** `Ctrl+C` en las dos y seguir en A7.
+
+### Si algo falla
+
+| Qué pasa | Qué hacer |
+|---|---|
+| Falla el ping | Mismo hotspot. Lucía: cortafuegos en `Allow` y red privada (A2). Natalia: `sudo ufw allow from 172.20.10.2`. |
+| El ping va, pero el multicast no | El hotspot del iPhone puede bloquear el multicast. Usar el **plan B (Discovery Server)** del Anexo de General.md, que conecta los nodos por IP directa. |
+| El multicast va, pero el talker/listener no | Comprobar en las dos `echo $ROS_DOMAIN_ID` (debe ser 42) y `echo $ROS_LOCALHOST_ONLY` (debe ser 0). Después `ros2 daemon stop && ros2 daemon start`. |
 
 ## A7. Grabar los 2 rosbag (antes del vídeo)
 

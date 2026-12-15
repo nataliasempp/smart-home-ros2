@@ -41,7 +41,7 @@ source /opt/ros/humble/setup.bash && source install/setup.bash && source scripts
 
 ```bash
 read -r -p "IP de Natalia: " IP_NATALIA
-ping -c 3 "$IP_NATALIA"
+ping -c 3 "$172.20.10.9"
 ```
 
 ## L1: probar multicast
