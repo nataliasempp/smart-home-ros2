@@ -60,14 +60,14 @@ ros2 launch domotica domotica.launch.py simular_sensores:=false
 
 ## N2: grabar los escenarios
 
-> Inicia la grabación del escenario 1 y avisa a Lucía que puede empezar. Cuando ella confirme que terminó la secuencia, pulsa Ctrl+C antes de iniciar la grabación del escenario 2.
+> Espera a que Lucía confirme que los valores iniciales están listos. Inicia la grabación del escenario 1 y avísale que puede empezar. Cuando confirme que terminó la secuencia, pulsa Ctrl+C.
 
 ```bash
 mkdir -p bags
 ros2 bag record -o bags/escenario1_llegada /ambiente_topic /presencia_topic /accesos_topic
 ```
 
-> Avisa a Lucía cuando empiece esta grabación. Pulsa Ctrl+C cuando confirme que terminó el escenario 2.
+> Para el escenario 2, espera a que Lucía confirme que restableció los valores iniciales. Inicia la grabación y avísale que puede empezar. Pulsa Ctrl+C cuando confirme que terminó.
 
 ```bash
 ros2 bag record -o bags/escenario2_intrusion /ambiente_topic /presencia_topic /accesos_topic
@@ -82,6 +82,7 @@ ros2 bag info bags/escenario1_llegada && ros2 bag info bags/escenario2_intrusion
 ## N2: comprobar nodos, topics y parámetros
 
 > Espera a que Lucía confirme que los sensores están arrancados.
+> Deja `ros2 topic hz` activo unos segundos y detenlo con Ctrl+C antes de consultar el parámetro.
 
 ```bash
 ros2 node list
@@ -90,6 +91,8 @@ ros2 param get /controlador_nodo temp_min
 ```
 
 ## N3: mostrar el grafo
+
+> Cierra `rqt_graph` con Ctrl+C antes de reproducir el rosbag.
 
 ```bash
 ros2 run rqt_graph rqt_graph
