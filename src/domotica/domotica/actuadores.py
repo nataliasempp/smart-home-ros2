@@ -2,12 +2,13 @@ import rclpy
 from rclpy.node import Node
 from domotica_interfaces.srv import ControlDispositivo
 
+#extra: consultar estado
+from domotica_interfaces.srv import ConsultarEstado
 
 class Actuadores(Node):
 
     def __init__(self):
         super().__init__('actuadores_nodo')
-
         # Estado inicial de los dispositivos
         self.estados = {
             'luz': False,
@@ -22,9 +23,15 @@ class Actuadores(Node):
             self.controlar_dispositivo
         )
 
+        # extra: crear segundo servidor para consultar el estado actual de los actuadores sin modificarlo
+        self.servicio_consulta = self.create_service(ConsultarEstado, 'consultar_estado', self.consultar_estado)
+
         self.get_logger().info(
-            'Actuadores iniciados. Dispositivos apagados.'
+            'Actuadores iniciados. Dispositivos apagados'
         )
+
+        # extra: informar del nuevo servicio disponible
+        self.get_logger().info('Servicio de consulta de dispositivos disponible')
 
     def controlar_dispositivo(self, peticion, respuesta):
 
@@ -64,6 +71,32 @@ class Actuadores(Node):
         return respuesta
 
 
+    # extra: funcion que se ejecuta cuando el cliente realiza una peticion al servicio consultar_estado
+    def consultar_estado(self, peticion, respuesta):
+        # recibimos el nombre del dispositivo que se quiere consultar
+        dispositivo = peticion.dispositivo
+        # Comprobamos si el dispositivo existe
+        if dispositivo not in self.estados:
+            respuesta.exito = False
+            # mensaje de error
+            respuesta.estado = (f'Dispositivo desconocido: {dispositivo}')
+            # aviso en la terminal de ROS
+            self.get_logger().warning(respuesta.estado)
+            return respuesta
+        # consultar el bool para saber el estado del dispositivo
+        estado_actual = self.estados[dispositivo]
+        if estado_actual:
+            estado = 'ON' 
+        else:
+            estado = 'OFF'
+        # indicamos que la consulta se ha hecho correctamente
+        respuesta.exito = True
+        # respuesta con el nombre y su estado actual
+        respuesta.estado = f'{dispositivo}: {estado}'
+        # se registra la consulta en la terminal
+        self.get_logger().info(f'Consulta de estado: {respuesta.estado}')
+        return respuesta
+
 def main(args=None):
     rclpy.init(args=args)
 
@@ -78,7 +111,6 @@ def main(args=None):
 
         if rclpy.ok():
             rclpy.shutdown()
-
 
 if __name__ == '__main__':
     main()

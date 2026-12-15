@@ -378,6 +378,9 @@ ros2 topic echo /estado_casa_topic --once
 
 Pendientes. Añadir la salida de compilación, lista de nodos, estado de la casa y posibles incidencias cuando se realicen las pruebas.
 
+![Compilación correcta de los paquetes](capturas_lucia/08_compilacion.png)
+
+*Figura 8. Compilación satisfactoria de los paquetes domotica y domotica_interfaces mediante colcon.*
 ## 8. Plan de ampliaciones de Lucía
 
 **Estado:** Propuesta pendiente de ejecución.

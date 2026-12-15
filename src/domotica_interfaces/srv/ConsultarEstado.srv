@@ -1,0 +1,14 @@
+# PETICION DEL SERVICIO
+
+# nombre del dispositivo que queremos consultar: luz, calefaccion o alarma.
+string dispositivo
+
+---
+
+# RESPUESTA DEL SERVICIO
+
+# indica si la consulta se ha realizado correctamente
+bool exito
+
+# devuelve el estado del dispositivo o un mensaje de error
+string estado
